@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hồ Câu Meo Meo</title>
+<meta name="claude:search" content="Game câu cá 2.5D phong cách anime dễ thương, chơi trên trình duyệt điện thoại. Người chơi giữ tay để lấy đà, thả ra để quăng cần, chạm khi phao chìm rồi giữ và thả để kéo cá mà không đứt dây. Cảnh là tranh vẽ tay ghép lớp: bầu trời mây trắng, núi đá mờ sương, bờ hồ có thác nước và cây lá vàng cam phản chiếu trên mặt nước, chú mèo cam ngồi trên cầu gỗ, lá bạch quả rơi; có nhạc nền, bộ sưu tập 9 loài cá và cửa hàng nâng cấp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3a2f4f;--pink:#ff6f9f;--cream:#fffaf2;--sky:#9edcff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font:16px/1.4 'Baloo 2',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#pad{position:fixed;inset:0;touch-action:none}
+#frame{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#frame img{position:absolute;display:block;filter:drop-shadow(0 6px 8px rgba(40,30,60,.18))}
+#frame .fl{left:0;top:0;width:clamp(150px,min(44vw,40vh),360px);transform-origin:0 0;animation:sw 7s ease-in-out infinite}
+#frame .fr{right:0;top:0;width:clamp(90px,min(24vw,22vh),220px);transform-origin:100% 0;animation:sw 6s ease-in-out -2s infinite reverse}
+#frame .fb{right:-2vw;bottom:-1vh;width:clamp(90px,min(26vw,24vh),230px);transform-origin:70% 100%;animation:sw2 5s ease-in-out infinite}
+@keyframes sw{50%{transform:rotate(1.6deg)}}@keyframes sw2{50%{transform:rotate(-2deg) skewX(-1deg)}}
+@media (prefers-reduced-motion:reduce){#frame img{animation:none}}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:22px;font-weight:700}
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 10px)}
+.top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.pill{background:var(--cream);border:3px solid var(--ink);border-radius:999px;padding:2px 10px 2px 5px;font-weight:800;font-size:18px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 0 var(--ink);min-height:44px}
+.coin{width:28px;height:28px;border-radius:50%;background:#ffd166;border:3px solid var(--ink);box-shadow:inset -3px -3px 0 #f4a93a}
+.btn{pointer-events:auto;font:inherit;font-weight:800;font-size:15px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:16px;min-height:44px;min-width:44px;padding:0 9px;box-shadow:0 4px 0 var(--ink);cursor:pointer;display:inline-grid;place-items:center}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn.main{background:var(--pink);color:#fff;font-size:20px;padding:0 26px;min-height:52px}
+.btn:disabled{opacity:.5}
+.btn svg{width:22px;height:22px}
+#toast{align-self:center;margin-top:14px;background:var(--ink);color:#fff;padding:6px 16px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .3s;max-width:92%;text-align:center}
+.bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+#hint{background:rgba(255,250,242,.94);border:3px solid var(--ink);border-radius:16px;padding:4px 14px;font-weight:700;text-align:center;max-width:94%}
+.bar{width:min(420px,88vw);height:28px;border:3px solid var(--ink);border-radius:999px;background:var(--cream);overflow:hidden;position:relative;display:none}
+.bar i{display:block;height:100%;width:0}
+#pbar i{background:linear-gradient(90deg,#7bd86b,#ffd166,#ff6f9f)}
+.bar span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:15px}
+#fight{display:none;background:#ff5a6e;color:#fff;border:3px solid var(--ink);border-radius:14px;padding:2px 14px;font-weight:800}
+.shake{animation:sh .14s infinite}
+@keyframes sh{0%{transform:translateX(-3px)}50%{transform:translateX(3px)}100%{transform:translateX(-3px)}}
+#bang{position:fixed;z-index:2;left:0;top:0;display:none;font-size:64px;font-weight:800;color:#fff;line-height:1;pointer-events:none;text-shadow:0 0 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 6px 0 var(--ink);animation:pop .3s infinite alternate}
+@keyframes pop{from{scale:1}to{scale:1.25}}
+.over{position:fixed;inset:0;display:none;place-items:center;background:rgba(58,47,79,.35);padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);z-index:5}
+.over.on{display:grid}
+.card{background:var(--cream);border:4px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:20px;width:min(460px,100%);max-height:100%;overflow:auto;text-align:center}
+h1{font-size:46px;line-height:1.05;margin:0 0 2px;color:var(--pink);font-weight:800}
+h2{font-size:30px;line-height:1.1;margin:0;font-weight:800}
+p{margin:6px 0}
+ol{text-align:left;padding-left:22px;margin:12px 0 18px}
+ol li{margin:6px 0}
+#catch{background:none;place-items:end center}
+#catch .card{animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.chip{display:inline-block;border-radius:999px;padding:0 12px;color:#fff;font-weight:800;font-size:14px;border:2px solid var(--ink)}
+.new{background:#ffd166;color:var(--ink);margin-left:6px}
+.stats{display:flex;justify-content:center;gap:10px;margin:10px 0 14px;flex-wrap:wrap}
+.stats div{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:2px 14px;font-weight:800;font-size:20px}
+.stats small{display:block;font-size:13px;font-weight:600;opacity:.75;line-height:1}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;text-align:left}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px}
+.cell{border:3px solid var(--ink);border-radius:16px;padding:6px 6px 8px;background:#fff;font-size:14px;line-height:1.2}
+.cell b{display:block;font-size:15px;margin:2px 0}
+.cell img{width:100%;height:64px;object-fit:contain;display:block}.cell img.sil{filter:brightness(0) opacity(.18)}
+.cell.no{background:#eef2f6;color:#7d7590}
+.row{display:flex;gap:12px;align-items:center;text-align:left;border:3px solid var(--ink);border-radius:18px;background:#fff;padding:10px 12px;margin-bottom:10px}
+.row div{flex:1}
+.row b{font-size:18px}
+.lv{display:flex;gap:4px;margin-top:4px}
+.lv i{width:16px;height:10px;border-radius:4px;border:2px solid var(--ink);background:#fff}
+.lv i.f{background:var(--pink)}
+@media (prefers-reduced-motion:reduce){.shake,#bang,#catch .card{animation:none}}
+</style>
+</head>
+<body>
+<div id="frame" aria-hidden="true"><img src="./art/ginkgo.webp" class="fl" alt=""><img src="./art/leaves.webp" class="fr" alt=""><img src="./art/reeds.webp" class="fb" alt=""></div>
+<div id="load">Đang dựng hồ câu…</div>
+<canvas id="c"></canvas>
+<div id="pad"></div>
+<div id="hud">
+  <div class="top">
+    <div class="pill"><span class="coin"></span><b id="coins">0</b></div>
+    <span class="sp"></span>
+    <button class="btn" id="bCol">Sưu tập</button>
+    <button class="btn" id="bShop">Cửa hàng</button>
+    <button class="btn" id="bSnd" aria-label="Bật hoặc tắt âm thanh"></button>
+  </div>
+  <div id="toast"></div>
+  <div class="bottom">
+    <div id="fight">Cá đang vùng vẫy! Thả tay ra!</div>
+    <div class="bar" id="tbar"><i></i><span id="tTxt"></span></div>
+    <div class="bar" id="pbar"><i></i><span>Lực quăng</span></div>
+    <div id="hint">Chạm "Bắt đầu câu" để vào hồ</div>
+  </div>
+</div>
+<div id="bang">!</div>
+
+<div class="over on" id="start">
+  <div class="card">
+    <h1>Hồ Câu Meo Meo</h1>
+    <p>Ngồi bên hồ cùng mèo Mập, câu đủ 9 loài cá đáng yêu.</p>
+    <ol>
+      <li><b>Giữ tay</b> để lấy đà, kéo sang trái hoặc phải để ngắm, <b>thả ra</b> để quăng cần. Quăng càng xa, cá càng hiếm.</li>
+      <li>Phao rung nhẹ là cá đang thử mồi, đừng vội. Khi phao <b>chìm hẳn</b> và dấu <b>!</b> hiện ra, chạm thật nhanh.</li>
+      <li><b>Giữ</b> để kéo cá vào. Khi cá vùng vẫy, <b>thả tay</b> để dây không bị đứt.</li>
+    </ol>
+    <button class="btn main" id="bStart">Bắt đầu câu</button>
+  </div>
+</div>
+
+<div class="over" id="catch">
+  <div class="card">
+    <div><span class="chip" id="cRar"></span><span class="chip new" id="cNew">Loài mới!</span></div>
+    <h2 id="cName"></h2>
+    <p id="cDesc"></p>
+    <div class="stats">
+      <div><small>Cân nặng</small><span id="cW"></span></div>
+      <div><small>Nhận được</small><span id="cCoin"></span></div>
+    </div>
+    <button class="btn main" id="bNext">Câu tiếp</button>
+  </div>
+</div>
+
+<div class="over" id="col">
+  <div class="card">
+    <div class="head"><h2>Bộ sưu tập <span id="colN"></span></h2><button class="btn" data-close>Đóng</button></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<div class="over" id="shop">
+  <div class="card">
+    <div class="head"><h2>Cửa hàng</h2><button class="btn" data-close>Đóng</button></div>
+    <div id="shopList"></div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
