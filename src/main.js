@@ -252,11 +252,27 @@ blob(.9,.57,7.55,.9);
 const CS=1.22/650;// mét trên mỗi điểm ảnh của tờ tranh mèo
 function part(tex,px,py,ro){const w=tex.image.width*CS,h=tex.image.height*CS;const g=new THREE.PlaneGeometry(w,h).translate((.5-px)*w,(.5-py)*h,0);
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.renderOrder=6+ro;m.frustumCulled=false;return m}
-const cat=new THREE.Group();cat.position.set(-.78,.56,7.25);scene.add(cat);blob(-.78,.565,7.3,1.05,.7);
+const cat=new THREE.Group();cat.position.set(-.64,.56,7.25);scene.add(cat);blob(-.64,.567,7.25,.85,.55);
 const catBody=part(TX['cat-body'],.5,0,1),head=part(TX['cat-head'],.5,.04,2),tailG=part(TX['cat-tail'],.12,.1,0);
 cat.add(tailG,catBody,head);
 const BODY_H=TX['cat-body'].image.height*CS,BODY_W=TX['cat-body'].image.width*CS,HEAD_Y=BODY_H*.8;
 head.position.set(0,HEAD_Y,.01);tailG.position.set(BODY_W*.28,BODY_H*.12,-.01);catBody.position.z=0;
+// hiệu ứng nhỏ quanh mèo: tim khi vui, chữ Z khi ngủ
+const heartTex=ctex(64,64,x=>{x.fillStyle='#ff6f9f';x.strokeStyle='#3a2f4f';x.lineWidth=5;x.beginPath();x.moveTo(32,54);x.bezierCurveTo(6,36,8,10,24,12);x.bezierCurveTo(30,13,32,18,32,20);x.bezierCurveTo(32,18,34,13,40,12);x.bezierCurveTo(56,10,58,36,32,54);x.closePath();x.stroke();x.fill();x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(22,22,5,3,-.6,0,7);x.fill()});
+const zTex=ctex(64,64,x=>{x.font='900 46px "Baloo 2",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=7;x.strokeStyle='#3a2f4f';x.strokeText('z',32,34);x.fillStyle='#fff';x.fillText('z',32,34)});
+const catFx=Array.from({length:10},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));s.visible=false;s.renderOrder=9;scene.add(s);return{s,l:0,L:1}});
+function fx(tex,sz){const f=catFx.find(f=>f.l<=0);if(!f)return;f.s.material.map=tex;f.s.material.needsUpdate=true;f.L=f.l=rand(1.2,1.8);f.sz=sz*rand(.8,1.2);f.o=rand(0,6);
+ f.x=cat.position.x+rand(-.25,.3);f.y=cat.position.y+1.15+rand(0,.15);f.z=cat.position.z+.05;f.s.visible=true}
+const CA_KEYS=['stretch','look','swish','shake','hop','nod'],CA_DUR={stretch:1.8,look:2.4,swish:1.4,shake:.6,hop:1,nod:1.6};
+let catAct={k:'none',t:0},catActT=3,lastIn=0;
+// bóng đổ của mèo: nắng trong tranh ở phía sau bên phải nên bóng ngả về phía trước, lệch trái
+const SHL=[.42,-.62],SH_H=.578;
+const PROJ=new THREE.Matrix4().set(1,-SHL[0],0,SHL[0]*SH_H, 0,0,0,SH_H, 0,-SHL[1],1,SHL[1]*SH_H, 0,0,0,1);
+const catSh=new THREE.Group();catSh.matrixAutoUpdate=false;scene.add(catSh);
+const catShParts=[head,catBody,tailG].map(p=>{const m=new THREE.Mesh(p.geometry,new THREE.MeshBasicMaterial({map:p.material.map,color:0x000000,transparent:true,opacity:.42,alphaTest:.15,depthWrite:true,depthFunc:THREE.LessDepth,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+ m.renderOrder=5;m.frustumCulled=false;m.userData.src=p;catSh.add(m);return m});
+function catShadow(){cat.updateMatrixWorld();catSh.matrix.multiplyMatrices(PROJ,cat.matrixWorld);catSh.matrixWorldNeedsUpdate=true;
+ catShParts.forEach(s=>{const p=s.userData.src;s.position.copy(p.position);s.quaternion.copy(p.quaternion);s.scale.copy(p.scale);s.material.map=p.material.map})}
 
 /* =================== CẦN CÂU =================== */
 const rod=new THREE.Group();rod.rotation.order='YXZ';rod.position.set(.85,1.45,10.5);scene.add(rod);
@@ -396,7 +412,7 @@ function caught(){S='caught';show('tbar',0);show('fight',0);hookSh.visible=false
 /* =================== ĐIỀU KHIỂN, GIAO DIỆN =================== */
 const pad=$('pad');
 const setAim=x=>aim=clamp((x/innerWidth-.5)*2.2,-1,1);
-function down(x){au();ambience();
+function down(x){au();ambience();if(T-lastIn>22&&(S==='idle'))catAct={k:'shake',t:0};lastIn=T;
  if(S==='idle'){S='charge';pPhase=0;power=0;setAim(x);aimRing.visible=true;show('pbar',1);hint('Thả tay khi lực vừa ý');tone(300,.1,'sine',.06)}
  else if(S==='wait'){if(phase==='approach'||phase==='nibble'){toast('Giật sớm quá, cá sợ bơi mất rồi!');hookSh.visible=false;schedule(1.5);tone(250,.2,'triangle',.08)}else{toast('Thu cần lại');toIdle()}}
  else if(S==='bite')hook();
@@ -409,7 +425,7 @@ pad.addEventListener('contextmenu',e=>e.preventDefault());
 let kd=false;
 addEventListener('keydown',e=>{if(e.code!=='Space'||kd||document.querySelector('.over.on'))return;kd=true;e.preventDefault();down(innerWidth/2)});
 addEventListener('keyup',e=>{if(e.code!=='Space')return;kd=false;up()});
-$('bStart').onclick=()=>{au();ambience();$('start').classList.remove('on');toIdle();sfx('ui_click')||(tone(660,.15,'triangle',.1),tone(880,.2,'triangle',.1,0,.1))};
+$('bStart').onclick=()=>{au();ambience();lastIn=T;$('start').classList.remove('on');toIdle();sfx('ui_click')||(tone(660,.15,'triangle',.1),tone(880,.2,'triangle',.1,0,.1))};
 $('bNext').onclick=()=>{sfx('ui_click',.6);$('catch').classList.remove('on');if(fishObj){scene.remove(fishObj);fishObj=null}toIdle()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{sfx('ui_click',.6);b.closest('.over').classList.remove('on')});
 const updCoins=()=>$('coins').textContent=st.coins.toLocaleString('vi-VN');
@@ -531,19 +547,33 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   fishObj.quaternion.copy(cam.quaternion);fishObj.rotateZ(t<1?(1-t)*7:Math.sin(T*3)*.1);fishObj.userData.body.scale.x=1+Math.sin(T*9)*.04;
   if(t>=1&&Math.random()<dt*6)emit(stars,fishObj.position,1,.4,.3)}
 
- // mèo (tranh 2D)
+ // mèo (tranh 2D): thở, chớp mắt, động tác rảnh rỗi, phản ứng theo trạng thái câu
  cat.lookAt(cam.position.x,cat.position.y,cam.position.z);
- const br=Math.sin(T*2.2);catBody.scale.set(1-br*.008,1+br*.018,1);tailG.rotation.z=Math.sin(T*1.9)*.16+Math.sin(T*.7)*.06;
+ const idleish=S==='idle'||S==='title'||S==='wait',sleepy=(S==='idle'||S==='title')&&T-lastIn>22;
+ catActT-=dt;if(catAct.k==='none'&&idleish&&!sleepy&&catActT<=0){catAct={k:CA_KEYS[Math.floor(Math.random()*CA_KEYS.length)],t:0};catActT=rand(5,10)}
+ if(catAct.k!=='none'){catAct.t+=dt;if(catAct.t>CA_DUR[catAct.k])catAct.k='none'}
+ const ca=catAct.k,ct=catAct.t,cp=ca!=='none'?ct/CA_DUR[ca]:0,bump=Math.sin(cp*Math.PI);
+ const br=sleepy?Math.sin(T*1.2)*1.7:Math.sin(T*2.2);catBody.scale.set(1-br*.008,1+br*.018,1);
  const watching=S==='wait'||S==='bite'||S==='reel'||S==='fly';
  v3.copy(bobP).project(cam);const lx=watching?clamp(v3.x+.35,-1,1):Math.sin(T*.4)*.4;
- blinkT-=dt;if(blinkT<0)blinkT=rand(2.2,5);const shut=blinkT<.13||catJump>0||S==='caught';
- const want=shut?TX['cat-head-closed']:TX['cat-head'];if(head.material.map!==want){head.material.map=want}
- let hy=HEAD_Y*(1+br*.018),hr=Math.sin(T*.9)*.045-lx*.06,hx=lx*.03;
- if(S==='bite'){hr+=Math.sin(T*22)*.03;hy+=.02}
- if(catJump>0){catJump=Math.max(0,catJump-dt*1.2);cat.position.y=.56+Math.abs(Math.sin(catJump*Math.PI*3))*.45*catJump;catBody.scale.y*=1+.06*Math.sin(catJump*Math.PI*6)}
- else if(catJump<0){catJump=Math.min(0,catJump+dt*.5);const k=Math.min(1,-catJump*2);hy-=.05*k;hr+=.12*k;cat.position.y=.56}
- else cat.position.y=.56;
- head.position.set(hx,hy,.01);head.rotation.z+=(hr-head.rotation.z)*Math.min(1,dt*6);
+ let sx=1,sy=1,gy=0,hx=lx*.03,hy=HEAD_Y*(1+br*.018),hr=Math.sin(T*.9)*.045-lx*.06,tr=Math.sin(T*1.9)*.16+Math.sin(T*.7)*.06,shut=false;
+ if(ca==='stretch'){sy+=.08*bump;sx-=.035*bump;hy+=.05*bump;shut=cp>.15&&cp<.85;hr*=.3;tr+=.25*bump}
+ else if(ca==='look'){const w=Math.sin(cp*Math.PI*2);hx+=.07*w;hr-=.2*w}
+ else if(ca==='swish')tr+=Math.sin(ct*13)*.4*bump;
+ else if(ca==='shake')hr+=Math.sin(ct*38)*.13*bump;
+ else if(ca==='hop'){const k=Math.sin(Math.min(1,cp*2)*Math.PI);gy=k*.13;const land=cp>.5?Math.sin((cp-.5)*2*Math.PI):0;sy*=1-.07*land+.04*k;sx*=1+.05*land;shut=cp>.5&&cp<.8}
+ else if(ca==='nod'){hy-=.035*bump;hr+=.08*bump;shut=bump>.5}
+ if(sleepy){shut=true;hy-=.035;hr=.11+Math.sin(T*1.2)*.02;tr=.04+Math.sin(T*.6)*.03;if(Math.random()<dt*.7)fx(zTex,.22)}
+ blinkT-=dt;if(blinkT<0)blinkT=rand(2.2,5);shut=shut||blinkT<.13||catJump>0||S==='caught';
+ if(S==='bite'){hr+=Math.sin(T*22)*.035;hy+=.035;tr+=Math.sin(T*18)*.3;sy*=1.03}
+ if(S==='reel'){const k=fight?1:.45;gy+=Math.abs(Math.sin(T*(fight?9:6)))*.05*k;tr+=Math.sin(T*12)*.3*k;hr+=Math.sin(T*6)*.07;if(fight)hx-=.025}
+ if(catJump>0){catJump=Math.max(0,catJump-dt*1.2);const j=Math.sin(catJump*Math.PI*3);gy+=Math.abs(j)*.45*catJump;sy*=1+.09*j*catJump;sx*=1-.05*j*catJump;tr+=Math.sin(T*16)*.35;if(Math.random()<dt*7)fx(heartTex,.18)}
+ else if(catJump<0){catJump=Math.min(0,catJump+dt*.5);const k=Math.min(1,-catJump*2);hy-=.06*k;hr+=.14*k;tr=tr*(1-k)-.3*k}
+ cat.position.y=.56+gy;cat.scale.set(sx,sy,1);tailG.rotation.z=tr;
+ const want=shut?TX['cat-head-closed']:TX['cat-head'];if(head.material.map!==want)head.material.map=want;
+ head.position.set(hx,hy,.01);head.rotation.z+=(hr-head.rotation.z)*Math.min(1,dt*7);
+ catShadow();
+ catFx.forEach(f=>{if(f.l<=0)return;f.l-=dt;const k=1-f.l/f.L;f.s.position.set(f.x+Math.sin(T*3+f.o)*.06,f.y+k*.6,f.z);f.s.material.opacity=Math.min(1,f.l*2)*Math.min(1,k*6);f.s.scale.setScalar(f.sz*(.6+.4*Math.min(1,k*4)));if(f.l<=0)f.s.visible=false});
 
  if(S==='bite'){v3.copy(bobP);v3.y+=.7;v3.project(cam);bangEl.style.transform=`translate(${(v3.x+1)/2*innerWidth}px,${(1-v3.y)/2*innerHeight}px) translate(-50%,-100%)`}
 
