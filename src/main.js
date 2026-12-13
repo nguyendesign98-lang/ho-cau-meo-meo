@@ -18,10 +18,18 @@ const FISH=[
 {id:'he',n:'Cá Hề Cam Sọc',r:'r',c:0xff7b29,a:0xffffff,b:0xffd7b8,w:[.3,.9],s:.6,p:40,sx:1.25,sy:.95,sz:.6,d:'Lúc nào cũng tươi cười.',stripes:1},
 {id:'map',n:'Cá Mập Bé Bỏng',r:'e',c:0x8aa2bb,a:0xd5e2ef,b:0xffffff,w:[6,14],s:.85,p:120,sx:1.9,sy:.8,sz:.7,d:'Trông dữ vậy thôi chứ hiền khô.',shark:1},
 {id:'rong',n:'Cá Rồng Cầu Vồng',r:'l',c:0xb57bff,a:0xffd166,b:0xffffff,w:[10,25],s:1,p:400,sx:2,sy:.8,sz:.6,d:'Truyền thuyết của hồ, lấp lánh bảy màu.',rainbow:1}];
-const ROD_COST=[0,0,40,120,300,700],BAIT_COST=[30,100,250,600];
+const BAIT_COST=[30,100,250,600];
+// cần câu: cùng một mô hình, khác màu và vài chi tiết trang trí; lv là sức kéo / độ bền dây
+const RODS=[
+ {n:'Cần Xanh Biển',d:'Cần quen thuộc, nhẹ tay.',cost:0,lv:1,blank:0x1f3f86,fit:0xffcf6a,reel:0xfff6fb,grip:0xffffff,knob:0xff7aa8,butt:0x2a2233},
+ {n:'Cần Hoa Đào',d:'Kéo nhanh hơn, dây bền hơn. Có hoa đào treo ở cán.',cost:150,lv:3,blank:0xff9ec8,fit:0xf6c2b0,reel:0xffffff,grip:0xffe3ec,knob:0xffd166,butt:0xd94f86,deco:'dao'},
+ {n:'Cần Ngọc Rồng',d:'Mạnh nhất hồ, quấn chỉ vàng, tua đỏ may mắn.',cost:500,lv:5,blank:0x0b8f74,fit:0xffc94a,reel:0x24324a,grip:0x7a4a33,knob:0xff4d4d,butt:0x1d1420,deco:'rong'}];
 const KEY='hocau-meo-v1';
 const st={coins:0,got:{},rod:1,bait:0,snd:true,hq:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+// bản cũ nâng cấp cần theo cấp 1–5: đổi sang các cần tương ứng đã sở hữu
+if(!Array.isArray(st.owned)){st.owned=[0];if(st.rod>=3)st.owned.push(1);if(st.rod>=5)st.owned.push(2);st.rodSel=st.owned[st.owned.length-1]}
+if(!st.owned.includes(st.rodSel))st.rodSel=0;st.rod=RODS[st.rodSel].lv;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const hex=n=>'#'+n.toString(16).padStart(6,'0');
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -195,7 +203,7 @@ water.renderOrder=-5;scene.add(water);
 
 /* =================== ÁNH SÁNG =================== */
 scene.add(new THREE.HemisphereLight(lin(0xb3cbff),lin(0xffe2b8),.55*Math.PI));
-const sun=new THREE.DirectionalLight(lin(0xfff0d8),.95*Math.PI);sun.position.set(12,17,8);sun.shadow.radius=2.5;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
+const sun=new THREE.DirectionalLight(lin(0xfff0d8),.95*Math.PI);sun.shadow.radius=2.5;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;
 Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:60});sun.target.position.set(0,0,4);scene.add(sun,sun.target);
 const o3=new THREE.Object3D(),tc=new THREE.Color();
 // mù nước dưới chân thác (trong tranh)
@@ -265,14 +273,28 @@ function fx(tex,sz){const f=catFx.find(f=>f.l<=0);if(!f)return;f.s.material.map=
  f.x=cat.position.x+rand(-.25,.3);f.y=cat.position.y+1.15+rand(0,.15);f.z=cat.position.z+.05;f.s.visible=true}
 const CA_KEYS=['stretch','look','swish','shake','hop','nod'],CA_DUR={stretch:1.8,look:2.4,swish:1.4,shake:.6,hop:1,nod:1.6};
 let catAct={k:'none',t:0},catActT=3,lastIn=0;
-// bóng đổ của mèo: nắng trong tranh ở phía sau bên phải nên bóng ngả về phía trước, lệch trái
-const SHL=[.42,-.62],SH_H=.578;
+// bóng đổ của mèo: một mảng bóng gộp từ bóng dáng các bộ phận, làm mờ sẵn, chiếu xuống mặt cầu
+// cùng hướng nắng với bóng 3D của xô nước (SUN_OFS bên dưới)
+const SUN_OFS=new THREE.Vector3(8,14,-8);
+const SHL=[SUN_OFS.x/SUN_OFS.y,SUN_OFS.z/SUN_OFS.y],SH_H=.6;
 const PROJ=new THREE.Matrix4().set(1,-SHL[0],0,SHL[0]*SH_H, 0,0,0,SH_H, 0,-SHL[1],1,SHL[1]*SH_H, 0,0,0,1);
+const catShTex=(()=>{const K=.25/CS,pad=18;// điểm ảnh trên mét (1/4 độ phân giải tranh) và lề cho vùng mờ
+ const P=[[TX['cat-tail'],.12,.1,BODY_W*.28,BODY_H*.12],[TX['cat-body'],.5,0,0,0],[TX['cat-head'],.5,.04,0,HEAD_Y]];
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;P.forEach(q=>{const w=q[0].image.width*CS,h=q[0].image.height*CS,l=q[3]-q[1]*w,b=q[4]-q[2]*h;x0=Math.min(x0,l);x1=Math.max(x1,l+w);y0=Math.min(y0,b);y1=Math.max(y1,b+h)});
+ const W=Math.ceil((x1-x0)*K)+pad*2,H=Math.ceil((y1-y0)*K)+pad*2,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ P.forEach(q=>{const w=q[0].image.width*CS,h=q[0].image.height*CS,l=q[3]-q[1]*w,t=q[4]-q[2]*h+h;g.drawImage(q[0].image,pad+(l-x0)*K,pad+(y1-t)*K,w*K,h*K)});
+ const d=g.getImageData(0,0,W,H),A=new Float32Array(W*H);for(let i=0;i<W*H;i++)A[i]=d.data[i*4+3]/255;
+ const blur=(r)=>{const T=new Float32Array(W*H);for(let y=0;y<H;y++){let s=0;for(let x=-r;x<W+r;x++){if(x+r<W)s+=A[y*W+x+r];if(x-r-1>=0)s-=A[y*W+x-r-1];if(x>=0&&x<W)T[y*W+x]=s/(2*r+1)}}
+  for(let x=0;x<W;x++){let s=0;for(let y=-r;y<H+r;y++){if(y+r<H)s+=T[(y+r)*W+x];if(y-r-1>=0)s-=T[(y-r-1)*W+x];if(y>=0&&y<H)A[y*W+x]=s/(2*r+1)}}};
+ blur(5);blur(5);blur(4);
+ for(let i=0;i<W*H;i++){d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=255;d.data[i*4+3]=Math.round(Math.min(1,A[i]*1.15)*255)}g.putImageData(d,0,0);
+ const t=new THREE.CanvasTexture(c);t.userData={w:W/K,h:H/K,cx:x0-pad/K+W/K/2,cy:y0-pad/K+H/K/2};return t})();
+sun.position.copy(sun.target.position).add(SUN_OFS);
 const catSh=new THREE.Group();catSh.matrixAutoUpdate=false;scene.add(catSh);
-const catShParts=[head,catBody,tailG].map(p=>{const m=new THREE.Mesh(p.geometry,new THREE.MeshBasicMaterial({map:p.material.map,color:0x000000,transparent:true,opacity:.42,alphaTest:.15,depthWrite:true,depthFunc:THREE.LessDepth,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
- m.renderOrder=5;m.frustumCulled=false;m.userData.src=p;catSh.add(m);return m});
+const catShM=new THREE.Mesh(new THREE.PlaneGeometry(catShTex.userData.w,catShTex.userData.h),new THREE.MeshBasicMaterial({map:catShTex,color:lin(0x3a2850),transparent:true,opacity:.74,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
+catShM.position.set(catShTex.userData.cx,catShTex.userData.cy,-.02);catShM.renderOrder=5;catShM.frustumCulled=false;catSh.add(catShM);
 function catShadow(){cat.updateMatrixWorld();catSh.matrix.multiplyMatrices(PROJ,cat.matrixWorld);catSh.matrixWorldNeedsUpdate=true;
- catShParts.forEach(s=>{const p=s.userData.src;s.position.copy(p.position);s.quaternion.copy(p.quaternion);s.scale.copy(p.scale);s.material.map=p.material.map})}
+ const up=cat.position.y-.56;catShM.material.opacity=.74*(1-Math.min(.6,up*1.5))}
 
 /* =================== CẦN CÂU =================== */
 const rod=new THREE.Group();rod.rotation.order='YXZ';rod.position.set(.85,1.45,10.5);scene.add(rod);
@@ -282,7 +304,7 @@ const blankM=new THREE.MeshStandardMaterial({color:lin(0x1f3f86),metalness:.35,r
 const goldM=new THREE.MeshStandardMaterial({color:lin(0xffcf6a),metalness:1,roughness:.25});
 const silverM=new THREE.MeshStandardMaterial({color:lin(0xe8eef8),metalness:1,roughness:.18});
 const pearlM=new THREE.MeshStandardMaterial({color:lin(0xfff6fb),metalness:.3,roughness:.25});
-mk(new THREE.CylinderGeometry(.075,.08,.07,20),M(0x2a2233),0,-.3,0,rod);
+const buttM=M(0x2a2233),knobM=M(0xff7aa8,{},{rim:.4});mk(new THREE.CylinderGeometry(.075,.08,.07,20),buttM,0,-.3,0,rod);
 mk(new THREE.CylinderGeometry(.072,.078,.48,24),corkM,0,-.03,0,rod);
 mk(new THREE.CylinderGeometry(.06,.06,.26,24),goldM,0,.34,0,rod);
 [.24,.44].forEach(y=>mk(new THREE.TorusGeometry(.064,.012,8,24),goldM,0,y,0,rod).rotation.x=Math.PI/2);
@@ -310,7 +332,18 @@ mk(new THREE.CylinderGeometry(.075,.08,.025,24),goldM,0,-.055,0,spool);mk(new TH
 const bail=mk(new THREE.TorusGeometry(.085,.008,6,24,Math.PI*1.2),silverM,0,.02,0,spool);bail.rotation.set(0,0,Math.PI/2);
 const crank=new THREE.Group();crank.position.set(.1,-.02,-.2);reel.add(crank);
 mk(new THREE.CylinderGeometry(.012,.012,.12,8),goldM,.06,0,0,crank).rotation.z=Math.PI/2;
-mk(new THREE.BoxGeometry(.02,.12,.02),goldM,.12,-.05,0,crank);ol(mk(new THREE.SphereGeometry(.03,16,12),M(0xff7aa8,{},{rim:.4}),.15,-.11,0,crank),1.08);
+mk(new THREE.BoxGeometry(.02,.12,.02),goldM,.12,-.05,0,crank);ol(mk(new THREE.SphereGeometry(.03,16,12),knobM,.15,-.11,0,crank),1.08);
+// chi tiết trang trí riêng từng cần
+const DECO={dao:new THREE.Group(),rong:new THREE.Group()};Object.values(DECO).forEach(g=>{g.visible=false;g.position.set(.06,.45,0);g.scale.setScalar(1.7);segs[0].add(g)});
+{const pk=M(0xffb3cc,{},{rim:.5}),yl=M(0xffe066),wt=M(0xffffff,{},{rim:.3}),cord=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.16,5),M(0xd94f86));cord.position.set(0,-.06,0);DECO.dao.add(cord);
+ const fl=new THREE.Group();fl.position.set(0,-.15,0);DECO.dao.add(fl);for(let k=0;k<5;k++){const a=k/5*Math.PI*2;mk(SPH,pk,Math.cos(a)*.025,Math.sin(a)*.025,0,fl,false).scale.set(.035,.035,.014)}mk(SPH,yl,0,0,.006,fl,false).scale.setScalar(.02);DECO.dao.userData.fl=fl;
+ segs.forEach((sg,i)=>[.25,.75].forEach(f=>{const r=mk(new THREE.TorusGeometry(SEGR[i][0]+(SEGR[i][1]-SEGR[i][0])*f+.003,.005,6,16),wt,0,SEGL[i]*f,0,sg,false);r.rotation.x=Math.PI/2;r.userData.deco='dao'}));
+ const rd=M(0xe0303a,{},{rim:.3}),gd=goldM;mk(new THREE.SphereGeometry(.022,12,10),gd,0,0,0,DECO.rong);const cd2=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.08,5),rd);cd2.position.y=-.04;DECO.rong.add(cd2);
+ const ts=new THREE.Mesh(new THREE.ConeGeometry(.035,.14,10,1,true),rd);ts.material.side=THREE.DoubleSide;ts.position.set(0,-.12,0);DECO.rong.add(ts);DECO.rong.userData.fl=ts;
+ segs.forEach((sg,i)=>{for(let k=0;k<4;k++){const r=mk(new THREE.TorusGeometry(SEGR[i][0]+(SEGR[i][1]-SEGR[i][0])*(.12+k*.22)+.004,.006,6,16),gd,0,SEGL[i]*(.12+k*.22),0,sg,false);r.rotation.x=Math.PI/2;r.userData.deco='rong'}})}
+function applyRod(i){const R0=RODS[i];st.rod=R0.lv;blankM.color.set(lin(R0.blank));goldM.color.set(lin(R0.fit));pearlM.color.set(lin(R0.reel));corkM.color.set(lin(R0.grip));knobM.color.set(lin(R0.knob));buttM.color.set(lin(R0.butt));
+ Object.keys(DECO).forEach(k=>DECO[k].visible=R0.deco===k);rod.traverse(o=>{if(o.userData.deco)o.visible=o.userData.deco===R0.deco})}
+applyRod(st.rodSel);
 const spoolW=new THREE.Vector3(),tipW=new THREE.Vector3(),gW=guides.map(()=>new THREE.Vector3());
 
 // dây câu
@@ -439,14 +472,18 @@ $('bCol').onclick=()=>{const n=FISH.filter(f=>st.got[f.id]).length;$('colN').tex
  $('grid').innerHTML=FISH.map(f=>{const g=st.got[f.id];return `<div class="cell${g?'':' no'}">${fishPic(f,!!g)}<b>${g?f.n:'Chưa gặp'}</b><span class="chip" style="background:${RAR[f.r].col}">${RAR[f.r].n}</span>${g?`<div>Đã câu: ${g.n} · Lớn nhất ${g.best.toFixed(1).replace('.',',')} kg</div>`:''}</div>`}).join('');
  $('col').classList.add('on');au();sfx('ui_open',.7)};
 function renderShop(){const lv=(n,m)=>`<div class="lv">${Array.from({length:m},(_,i)=>`<i class="${i<n?'f':''}"></i>`).join('')}</div>`;
- const rc=st.rod<5?ROD_COST[st.rod+1]:0,bc=st.bait<4?BAIT_COST[st.bait]:0;
- $('shopList').innerHTML=`<p style="margin:0 0 12px">Bạn có <b>${st.coins} xu</b></p>
- <div class="row"><div><b>Cần câu</b><br>Kéo cá nhanh hơn, dây chịu lực tốt hơn.${lv(st.rod,5)}</div><button class="btn" id="upRod" ${st.rod>=5||st.coins<rc?'disabled':''}>${st.rod>=5?'Tối đa':rc+' xu'}</button></div>
+ const bc=st.bait<4?BAIT_COST[st.bait]:0,hx=c=>'#'+c.toString(16).padStart(6,'0');
+ const rods=RODS.map((r,i)=>{const own=st.owned.includes(i),sel=st.rodSel===i;
+  return `<div class="row${sel?' sel':''}"><span class="rodsw" style="background:linear-gradient(135deg,${hx(r.blank)} 0 52%,${hx(r.fit)} 52% 64%,${hx(r.butt)} 64%)"></span><div><b>${r.n}</b><br>${r.d}<small class="st">Sức kéo</small>${lv(r.lv,5)}</div>
+  <button class="btn" data-rod="${i}" ${sel||(!own&&st.coins<r.cost)?'disabled':''}>${sel?'Đang dùng':own?'Dùng':r.cost+' xu'}</button></div>`}).join('');
+ $('shopList').innerHTML=`<p style="margin:0 0 12px">Bạn có <b>${st.coins} xu</b></p><h3 class="sh">Cần câu</h3>${rods}<h3 class="sh">Khác</h3>
  <div class="row"><div><b>Mồi thơm</b><br>Cá hiếm ghé nhiều hơn, cá cắn sớm hơn.${lv(st.bait,4)}</div><button class="btn" id="upBait" ${st.bait>=4||st.coins<bc?'disabled':''}>${st.bait>=4?'Tối đa':bc+' xu'}</button></div>
- <div class="row"><div><b>Chất lượng đồ hoạ</b><br>${HQ?'Cao: hiệu ứng toả sáng, cỏ dày.':'Tiết kiệm pin: mượt hơn trên máy yếu.'}</div><button class="btn" id="upQ">${HQ?'Chuyển sang tiết kiệm':'Chuyển sang cao'}</button></div>`;
- const r=$('upRod'),b=$('upBait');
- r.onclick=()=>{if(st.rod<5&&st.coins>=rc){st.coins-=rc;st.rod++;save();updCoins();renderShop();sfx('buy',.7)||(tone(784,.2,'triangle',.1),tone(1047,.25,'triangle',.1,0,.1))}};
- b.onclick=()=>{if(st.bait<4&&st.coins>=bc){st.coins-=bc;st.bait++;save();updCoins();renderShop();sfx('buy',.7)||(tone(784,.2,'triangle',.1),tone(1047,.25,'triangle',.1,0,.1))}};
+ <div class="row"><div><b>Chất lượng đồ hoạ</b><br>${HQ?'Cao: hiệu ứng toả sáng.':'Tiết kiệm pin: mượt hơn trên máy yếu.'}</div><button class="btn" id="upQ">${HQ?'Chuyển sang tiết kiệm':'Chuyển sang cao'}</button></div>`;
+ const ding=()=>sfx('buy',.7)||(tone(784,.2,'triangle',.1),tone(1047,.25,'triangle',.1,0,.1));
+ document.querySelectorAll('[data-rod]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.rod,r=RODS[i];
+  if(!st.owned.includes(i)){if(st.coins<r.cost)return;st.coins-=r.cost;st.owned.push(i);updCoins();ding();toast('Đã mua '+r.n+'!')}else sfx('ui_click',.6);
+  st.rodSel=i;applyRod(i);save();renderShop()});
+ $('upBait').onclick=()=>{if(st.bait<4&&st.coins>=bc){st.coins-=bc;st.bait++;save();updCoins();renderShop();ding()}};
  $('upQ').onclick=()=>{setQ(!HQ,true);renderShop()}}
 $('bShop').onclick=()=>{renderShop();$('shop').classList.add('on');au();sfx('ui_open',.7)};
 
@@ -494,7 +531,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
  else if(S==='fly')tgt=-1.2;else if(S==='wait')tgt=-.75;else if(S==='bite'){tgt=-.8;bt=.25+Math.sin(T*30)*.05}
  else if(S==='reel'){tgt=holding?-.45+Math.sin(T*30)*.03*(fight?2:1):-.7;bt=tens*.7+(fight?Math.sin(T*25)*.05:0)}
 
- bend+=(bt-bend)*Math.min(1,dt*8);segs.forEach((s,i)=>s.rotation.x=-bend*[.12,.3,.5][i]);
+ bend+=(bt-bend)*Math.min(1,dt*8);['dao','rong'].forEach(k=>{const f=DECO[k].userData.fl;if(f)f.rotation.z=Math.sin(T*2.3)*.25+rodAng*.2});segs.forEach((s,i)=>s.rotation.x=-bend*[.12,.3,.5][i]);
  rodAng+=(tgt-rodAng)*Math.min(1,dt*(S==='fly'?20:10));rod.rotation.x=rodAng;
  const aimNow=S==='caught'?2.2:S==='idle'?aim*.3:(S==='reel'?(bobP.x-rod.position.x)/12:aim);rod.rotation.y+=(-aimNow*.35-rod.rotation.y)*Math.min(1,dt*6);
  if(S==='reel'&&holding){crankA+=dt*14;}else if(S==='idle')crankA+=0;crank.rotation.x=crankA;spool.rotation.y=crankA*.3;
