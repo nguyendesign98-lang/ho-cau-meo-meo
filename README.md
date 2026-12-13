@@ -1,5 +1,7 @@
 # Hồ Câu Meo Meo
 
+**Chơi ngay:** https://nguyendesign98-lang.github.io/ho-cau-meo-meo/
+
 Game câu cá 2.5D phong cách anime, chơi trên trình duyệt điện thoại.
 
 ## Chạy thử
