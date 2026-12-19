@@ -2,9 +2,20 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#ff6f9f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hồ Câu Meo">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preload" href="./art/sky.webp" as="image" crossorigin="anonymous">
+<link rel="preload" href="./art/shore.webp" as="image" crossorigin="anonymous">
+<link rel="preload" href="./art/mountains.webp" as="image" crossorigin="anonymous">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Hồ Câu Meo Meo</title>
-<meta name="claude:search" content="Game câu cá 2.5D phong cách anime dễ thương, chơi trên trình duyệt điện thoại. Người chơi giữ tay để lấy đà, thả ra để quăng cần, chạm khi phao chìm rồi giữ và thả để kéo cá mà không đứt dây. Cảnh là tranh vẽ tay ghép lớp: bầu trời mây trắng, núi đá mờ sương, bờ hồ có thác nước và cây lá vàng cam phản chiếu trên mặt nước, chú mèo cam ngồi trên cầu gỗ, lá bạch quả rơi; có nhạc nền, bộ sưu tập 9 loài cá và cửa hàng nâng cấp.">
+<meta name="claude:search" content="Game câu cá 2.5D phong cách anime dễ thương, chơi trên trình duyệt điện thoại và cài được như ứng dụng. Giữ tay để lấy đà, thả ra để quăng cần, chạm khi phao chìm rồi giữ và thả để kéo cá. Cảnh tranh vẽ tay ghép lớp: hồ nước có thác, núi mờ sương, chú mèo cam trên cầu gỗ. Trời đổi theo giờ thật: sáng, hoàng hôn cam tím, đêm có trăng sao, đom đóm và đèn lồng; thời tiết nắng, mưa phùn, sương mù; mỗi loài cá thích một giờ hoặc kiểu thời tiết. Có cấp độ, nhiệm vụ hằng ngày, quà đăng nhập 7 ngày, cá khổng lồ, kỷ lục, bộ sưu tập 9 loài, cửa hàng cần câu, mồi và phụ kiện cho mèo (nơ, khăn, vòng hoa, mũ rơm), mèo hướng dẫn người mới.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -57,8 +68,8 @@ ol li{margin:6px 0}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .chip{display:inline-block;border-radius:999px;padding:0 12px;color:#fff;font-weight:800;font-size:14px;border:2px solid var(--ink)}
 .new{background:#ffd166;color:var(--ink);margin-left:6px}
-.stats{display:flex;justify-content:center;gap:10px;margin:10px 0 14px;flex-wrap:wrap}
-.stats div{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:2px 14px;font-weight:800;font-size:20px}
+.stats{display:flex;justify-content:center;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+.stats div{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:2px 10px;font-weight:800;font-size:18px}
 .stats small{display:block;font-size:13px;font-weight:600;opacity:.75;line-height:1}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;text-align:left}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px}
@@ -76,7 +87,46 @@ ol li{margin:6px 0}
 h3.sh{margin:14px 0 8px;font-size:18px;text-align:left}
 .lv i{width:16px;height:10px;border-radius:4px;border:2px solid var(--ink);background:#fff}
 .lv i.f{background:var(--pink)}
-@media (prefers-reduced-motion:reduce){.shake,#bang,#catch .card{animation:none}}
+.btn.ic{position:relative;padding:0;gap:6px;grid-auto-flow:column}
+.btn.ic span{display:none}
+@media (min-width:700px){.btn.ic{padding:0 12px}.btn.ic span{display:inline}}
+.btn .dot{position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;background:#ff4f6e;border:3px solid var(--ink);display:none}
+.btn.hasdot .dot{display:block}
+.top2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.chip2{background:rgba(255,250,242,.92);border:3px solid var(--ink);border-radius:999px;padding:0 10px;font-weight:800;font-size:13px;min-height:30px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.chip2 svg{width:16px;height:16px}
+.lvp b{font-size:14px}
+.xpb{width:52px;height:9px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;display:block}
+.xpb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7bd86b,#3fc1a5);transition:width .5s}
+.stk{display:none;background:#ffe9b3}
+#banner{position:fixed;z-index:6;left:50%;top:22%;transform:translate(-50%,-50%);display:none;text-align:center;pointer-events:none;width:max-content;max-width:92vw}
+#banner b{display:block;font-size:46px;line-height:1.05;font-weight:800;color:#ffd166;text-shadow:3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 7px 0 var(--ink)}
+#banner small{display:inline-block;margin-top:8px;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:2px 12px;font-weight:800;font-size:16px}
+#banner.on{display:block;animation:bn .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bn{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+#tip{position:fixed;z-index:3;left:0;top:0;display:none;pointer-events:none;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px 12px;font-weight:800;font-size:15px;max-width:min(240px,62vw);text-align:center;box-shadow:0 4px 0 var(--ink);animation:tb 1.6s ease-in-out infinite}
+#tip:after{content:"";position:absolute;left:var(--ax,50%);bottom:-12px;margin-left:-9px;border:9px solid transparent;border-top-color:var(--ink);border-bottom:0}
+@keyframes tb{50%{margin-top:-5px}}
+.giant{background:linear-gradient(135deg,#ffd166,#ff9f43);color:var(--ink);margin-left:6px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+.day{border:3px solid var(--ink);border-radius:12px;background:#fff;padding:2px 0;font-size:12px;line-height:1.1}
+.day small{display:block;opacity:.7;font-size:11px}
+.day b{font-size:14px}
+.day.ok{background:#d9f5cf}.day.cur{border-color:var(--pink);background:#fff0f6}
+.qbar{height:10px;border:2px solid var(--ink);border-radius:9px;background:#fff;overflow:hidden;margin:4px 0 2px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff6f9f)}
+.row small.q{display:block;font-size:13px;opacity:.75}
+.recs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.recs div{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:2px 4px;font-weight:800;font-size:16px;line-height:1.2}
+.recs small{display:block;font-size:12px;font-weight:600;opacity:.75}
+.cell .likes{font-size:12px;opacity:.8;margin-top:2px}
+.cell .crown{display:inline-block;background:#ffd166;border:2px solid var(--ink);border-radius:999px;padding:0 6px;font-size:11px;font-weight:800;margin-top:3px}
+.accsw{flex:none;width:44px;height:44px;border-radius:12px;border:3px solid var(--ink);background:#fff center/contain no-repeat}
+.lock{font-size:13px;font-weight:800;color:#a0475f}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.seg .btn{min-height:36px;font-size:13px;padding:0 8px;border-radius:12px;box-shadow:0 3px 0 var(--ink)}
+.seg .btn.on{background:var(--pink);color:#fff}
+@media (prefers-reduced-motion:reduce){.shake,#bang,#catch .card,#banner.on,#tip{animation:none}}
 </style>
 </head>
 <body>
@@ -88,9 +138,15 @@ h3.sh{margin:14px 0 8px;font-size:18px;text-align:left}
   <div class="top">
     <div class="pill"><span class="coin"></span><b id="coins">0</b></div>
     <span class="sp"></span>
-    <button class="btn" id="bCol">Sưu tập</button>
-    <button class="btn" id="bShop">Cửa hàng</button>
-    <button class="btn" id="bSnd" aria-label="Bật hoặc tắt âm thanh"></button>
+    <button class="btn ic" id="bQuest" aria-label="Nhiệm vụ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 15h8"/></svg><span>Nhiệm vụ</span><i class="dot"></i></button>
+    <button class="btn ic" id="bCol" aria-label="Bộ sưu tập"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-5 9-6 13-2l5-3-1 5 1 5-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r="1" fill="currentColor"/></svg><span>Sưu tập</span></button>
+    <button class="btn ic" id="bShop" aria-label="Cửa hàng và cài đặt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Cửa hàng</span></button>
+    <button class="btn ic" id="bSnd" aria-label="Bật hoặc tắt âm thanh"></button>
+  </div>
+  <div class="top2">
+    <div class="chip2 lvp" id="lvP"><b id="lvN">Cấp 1</b><span class="xpb"><i id="xpI"></i></span></div>
+    <div class="chip2" id="envC"></div>
+    <div class="chip2 stk" id="stk"></div>
   </div>
   <div id="toast"></div>
   <div class="bottom">
@@ -101,6 +157,8 @@ h3.sh{margin:14px 0 8px;font-size:18px;text-align:left}
   </div>
 </div>
 <div id="bang">!</div>
+<div id="banner"><b></b><small></small></div>
+<div id="tip"></div>
 
 <div class="over on" id="start">
   <div class="card">
@@ -117,12 +175,13 @@ h3.sh{margin:14px 0 8px;font-size:18px;text-align:left}
 
 <div class="over" id="catch">
   <div class="card">
-    <div><span class="chip" id="cRar"></span><span class="chip new" id="cNew">Loài mới!</span></div>
+    <div><span class="chip" id="cRar"></span><span class="chip new" id="cNew">Loài mới!</span><span class="chip giant" id="cGiant">Khổng lồ</span></div>
     <h2 id="cName"></h2>
     <p id="cDesc"></p>
     <div class="stats">
       <div><small>Cân nặng</small><span id="cW"></span></div>
       <div><small>Nhận được</small><span id="cCoin"></span></div>
+      <div><small>Kinh nghiệm</small><span id="cXp"></span></div>
     </div>
     <button class="btn main" id="bNext">Câu tiếp</button>
   </div>
@@ -131,7 +190,15 @@ h3.sh{margin:14px 0 8px;font-size:18px;text-align:left}
 <div class="over" id="col">
   <div class="card">
     <div class="head"><h2>Bộ sưu tập <span id="colN"></span></h2><button class="btn" data-close>Đóng</button></div>
+    <div class="recs" id="recs"></div>
     <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<div class="over" id="quest">
+  <div class="card">
+    <div class="head"><h2>Nhiệm vụ</h2><button class="btn" data-close>Đóng</button></div>
+    <div id="questList"></div>
   </div>
 </div>
 
