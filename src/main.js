@@ -852,5 +852,5 @@ function frame(now){requestAnimationFrame(frame);
  if(HQ)composer.render(dt);else composerLQ.render(dt)}
 requestAnimationFrame(frame);
 // cài như ứng dụng và chơi khi không có mạng (chỉ khi game mở trực tiếp, không nằm trong khung trang khác)
-try{if('serviceWorker' in navigator&&window.isSecureContext&&window.top===window){const r=()=>navigator.serviceWorker.register('./sw.js').catch(()=>{});document.readyState==='complete'?r():addEventListener('load',r)}}catch(e){}
+try{if('serviceWorker' in navigator&&window.isSecureContext&&window.top===window){const r=()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{});document.readyState==='complete'?r():addEventListener('load',r)}}catch(e){}
 })();

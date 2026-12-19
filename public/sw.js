@@ -1,7 +1,7 @@
 // Lưu sẵn game để chơi được khi mất mạng.
 // Trang chính: lấy bản mới từ mạng trước, mất mạng thì dùng bản đã lưu.
 // Hình, tiếng, mã: dùng bản đã lưu cho nhanh, đồng thời tải bản mới ở nền.
-const CACHE = 'hocau-v3';
+const CACHE = 'hocau-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png',
   './art/sky.webp', './art/mountains.webp', './art/shore.webp',
   './art/cat-head.webp', './art/cat-head-closed.webp', './art/cat-body.webp', './art/cat-tail.webp'];
@@ -20,7 +20,8 @@ self.addEventListener('fetch', e => {
   const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !fonts) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => {
+    // luôn hỏi lại máy chủ, bỏ qua bộ nhớ tạm của trình duyệt, để bản sửa mới hiện ngay
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => {
       const cp = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return r;
     }).catch(() => caches.match('./index.html')));
     return;
