@@ -332,7 +332,7 @@ const ACCM={};
 {const hx=X=>(X/HPW-.5)*HPW*CS,hy=Y=>(.96-Y/HPH)*HPH*CS,bx=X=>(X/BPW-.5)*BPW*CS,by=Y=>(1-Y/BPH)*BPH*CS;
  // w: bề rộng tính theo điểm ảnh tranh mèo; split: cắt ngang tranh (vòng hoa) thành nửa sau nằm sau đầu và nửa trước nằm trước trán
  const P={no:{par:head,x:395,y:92,w:160,ro:8.5,rot:-.25},hoa:{par:head,x:255,y:82,w:380,ro:8.5,rot:0,split:.576},
-  mu:{par:head,x:255,y:36,w:310,ro:8.5,rot:.05},khan:{par:catBody,x:172,y:167,w:230,ro:7.5,rot:0}};
+  mu:{par:head,x:255,y:36,w:310,ro:8.5,rot:.05},khan:{par:catBody,x:172,y:132,w:230,ro:7.5,rot:0}};
  const L=new THREE.TextureLoader();
  Object.keys(P).forEach(id=>{const q=P[id],g=new THREE.Group();g.position.set((q.par===head?hx:bx)(q.x),(q.par===head?hy:by)(q.y),.004);g.rotation.z=q.rot;g.visible=false;q.par.add(g);ACCM[id]=g;
   L.load(accImg(id),t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const w=q.w*CS,h=w*t.image.height/t.image.width;
