@@ -1,7 +1,7 @@
 // Lưu sẵn game để chơi được khi mất mạng.
 // Trang chính: lấy bản mới từ mạng trước, mất mạng thì dùng bản đã lưu.
 // Hình, tiếng, mã: dùng bản đã lưu cho nhanh, đồng thời tải bản mới ở nền.
-const CACHE = 'hocau-v2';
+const CACHE = 'hocau-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png',
   './art/sky.webp', './art/mountains.webp', './art/shore.webp',
   './art/cat-head.webp', './art/cat-head-closed.webp', './art/cat-body.webp', './art/cat-tail.webp'];

@@ -324,42 +324,21 @@ const catBody=part(TX['cat-body'],.5,0,1),head=part(TX['cat-head'],.5,.04,2),tai
 cat.add(tailG,catBody,head);
 const BODY_H=TX['cat-body'].image.height*CS,BODY_W=TX['cat-body'].image.width*CS,HEAD_Y=BODY_H*.8;
 head.position.set(0,HEAD_Y,.01);tailG.position.set(BODY_W*.28,BODY_H*.12,-.01);catBody.position.z=0;
-// phụ kiện cho mèo: vẽ bằng canvas theo nét tranh (viền nâu tím), gắn vào đầu / thân để chuyển động theo
+// phụ kiện cho mèo: tranh vẽ riêng (public/art/acc), gắn vào đầu / thân để chuyển động theo
+// toạ độ tính theo điểm ảnh trên tranh đầu (505×438) và thân (345×292)
 const HPW=TX['cat-head'].image.width,HPH=TX['cat-head'].image.height,BPW=TX['cat-body'].image.width,BPH=TX['cat-body'].image.height;
-const OUT='#5a3346';
-function accTex(w,h,draw){return ctex(w*2,h*2,(x)=>{x.scale(2,2);x.lineJoin=x.lineCap='round';draw(x,w,h)})}
-function flower(x,cx,cy,r,col){x.fillStyle=col;x.strokeStyle=OUT;x.lineWidth=2.5;for(let k=0;k<5;k++){const a=k/5*6.283-1.57;x.beginPath();x.ellipse(cx+Math.cos(a)*r*.62,cy+Math.sin(a)*r*.62,r*.5,r*.38,a,0,7);x.fill();x.stroke()}
- x.fillStyle='#ffd94a';x.beginPath();x.arc(cx,cy,r*.32,0,7);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.arc(cx-r*.3,cy-r*.45,r*.13,0,7);x.fill()}
-const ACCT={
- no:[150,110,(x)=>{const lp=(s)=>{x.beginPath();x.moveTo(75,52);x.bezierCurveTo(75+s*20,10,75+s*72,4,75+s*68,40);x.bezierCurveTo(75+s*66,70,75+s*30,76,75,58);x.closePath();
-   const g=x.createLinearGradient(0,10,0,80);g.addColorStop(0,'#ff9cc0');g.addColorStop(1,'#f0598e');x.fillStyle=g;x.fill();x.strokeStyle=OUT;x.lineWidth=5;x.stroke();
-   x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=4;x.beginPath();x.moveTo(75+s*22,30);x.quadraticCurveTo(75+s*40,18,75+s*56,24);x.stroke()};
-  x.fillStyle='#e8467f';x.strokeStyle=OUT;x.lineWidth=5;[[-1],[1]].forEach(([s])=>{x.beginPath();x.moveTo(75+s*6,60);x.lineTo(75+s*30,104);x.lineTo(75+s*18,98);x.lineTo(75+s*10,106);x.lineTo(75-s*2,64);x.closePath();x.fill();x.stroke()});
-  lp(-1);lp(1);x.beginPath();x.ellipse(75,55,15,13,0,0,7);x.fillStyle='#ff7aa8';x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.65)';x.beginPath();x.ellipse(71,50,5,3,0,0,7);x.fill()}],
- hoa:[340,120,(x)=>{x.strokeStyle='#3f7d3c';x.lineWidth=9;x.beginPath();x.moveTo(12,96);x.quadraticCurveTo(170,8,328,96);x.stroke();x.strokeStyle='#76c25f';x.lineWidth=5;x.stroke();
-  const pt=t=>{const u=1-t;return[u*u*12+2*u*t*170+t*t*328,u*u*96+2*u*t*8+t*t*96]};
-  for(let i=0;i<9;i++){const [lx,ly]=pt(.06+i*.11);x.fillStyle='#6cbf58';x.strokeStyle=OUT;x.lineWidth=2.5;x.beginPath();x.ellipse(lx,ly+8,12,6,i%2?.6:-.6,0,7);x.fill();x.stroke()}
-  ['#ffb3d1','#ffffff','#ffd166','#ff8fb8','#ffffff','#ffd166','#ffb3d1'].forEach((c,i)=>{const [fx,fy]=pt(.08+i*.14);flower(x,fx,fy-2,i===3?24:18,c)})}],
- mu:[300,190,(x)=>{const st2=(path)=>{x.strokeStyle=OUT;x.lineWidth=5;path();x.stroke()};
-  x.fillStyle='#f4d081';x.beginPath();x.ellipse(150,142,146,40,0,0,7);x.fill();st2(()=>{x.beginPath();x.ellipse(150,142,146,40,0,0,7)});
-  x.strokeStyle='rgba(170,120,50,.45)';x.lineWidth=2;for(let r=60;r<146;r+=13){x.beginPath();x.ellipse(150,142,r,r*.27,0,0,7);x.stroke()}
-  const g=x.createLinearGradient(0,40,0,140);g.addColorStop(0,'#ffe09a');g.addColorStop(1,'#e8b65c');x.fillStyle=g;
-  x.beginPath();x.moveTo(72,136);x.bezierCurveTo(66,40,96,26,150,26);x.bezierCurveTo(204,26,234,40,228,136);x.quadraticCurveTo(150,156,72,136);x.closePath();x.fill();st2(()=>{});
-  x.strokeStyle='rgba(170,120,50,.4)';x.lineWidth=2;for(let yy=44;yy<120;yy+=12){x.beginPath();x.moveTo(78,yy+8);x.quadraticCurveTo(150,yy-6,222,yy+8);x.stroke()}
-  x.fillStyle='#e8404c';x.beginPath();x.moveTo(74,108);x.quadraticCurveTo(150,124,226,108);x.lineTo(228,132);x.quadraticCurveTo(150,150,72,132);x.closePath();x.fill();x.strokeStyle=OUT;x.lineWidth=4;x.stroke();
-  flower(x,206,118,17,'#ffffff');x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(112,60,16,26,-.3,0,7);x.fill()}],
- khan:[300,160,(x)=>{const red='#e8484f';x.strokeStyle=OUT;x.lineWidth=5;
-  x.fillStyle=red;x.beginPath();x.moveTo(56,44);x.lineTo(96,46);x.lineTo(104,140);x.lineTo(64,146);x.closePath();x.fill();x.stroke();
-  x.fillStyle='#fff';for(let k=0;k<5;k++){x.beginPath();x.rect(66+k*7,140,5,14);x.fill()}
-  x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=5;[78,104].forEach(yy=>{x.beginPath();x.moveTo(62,yy);x.lineTo(100,yy-2);x.stroke()});
-  x.strokeStyle=OUT;x.lineWidth=5;x.fillStyle=red;x.beginPath();x.moveTo(30,30);x.quadraticCurveTo(150,8,270,30);x.lineTo(272,62);x.quadraticCurveTo(150,92,28,62);x.closePath();x.fill();x.stroke();
-  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=5;[[110],[190]].forEach(([xx])=>{x.beginPath();x.moveTo(xx,22);x.lineTo(xx-6,80);x.stroke()});
-  x.strokeStyle='rgba(120,20,40,.35)';x.lineWidth=3;x.beginPath();x.moveTo(40,48);x.quadraticCurveTo(150,62,262,46);x.stroke()}]};
+const accImg=id=>'./art/acc/'+id+'.webp';
 const ACCM={};
 {const hx=X=>(X/HPW-.5)*HPW*CS,hy=Y=>(.96-Y/HPH)*HPH*CS,bx=X=>(X/BPW-.5)*BPW*CS,by=Y=>(1-Y/BPH)*BPH*CS;
- const put=(id,par,x,y,ro,rot)=>{const [w,h,d]=ACCT[id],t=accTex(w,h,d),m=new THREE.Mesh(new THREE.PlaneGeometry(w*CS,h*CS),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
-  m.position.set(x,y,.004);m.rotation.z=rot||0;m.renderOrder=ro;m.frustumCulled=false;m.visible=false;par.add(m);ACCM[id]=m};
- put('no',head,hx(392),hy(96),8.5,-.25);put('hoa',head,hx(255),hy(100),8.5,0);put('mu',head,hx(255),hy(58),8.5,.04);put('khan',catBody,bx(172),by(100),7.5,0);ACCM.khan.scale.setScalar(1.12)}
+ // w: bề rộng tính theo điểm ảnh tranh mèo; split: cắt ngang tranh (vòng hoa) thành nửa sau nằm sau đầu và nửa trước nằm trước trán
+ const P={no:{par:head,x:395,y:92,w:160,ro:8.5,rot:-.25},hoa:{par:head,x:255,y:82,w:380,ro:8.5,rot:0,split:.576},
+  mu:{par:head,x:255,y:36,w:310,ro:8.5,rot:.05},khan:{par:catBody,x:172,y:167,w:230,ro:7.5,rot:0}};
+ const L=new THREE.TextureLoader();
+ Object.keys(P).forEach(id=>{const q=P[id],g=new THREE.Group();g.position.set((q.par===head?hx:bx)(q.x),(q.par===head?hy:by)(q.y),.004);g.rotation.z=q.rot;g.visible=false;q.par.add(g);ACCM[id]=g;
+  L.load(accImg(id),t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const w=q.w*CS,h=w*t.image.height/t.image.width;
+   const mk2=(v0,v1,ro)=>{const geo=new THREE.PlaneGeometry(w,h*(v1-v0)),uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,v0+uv.getY(i)*(v1-v0));
+    geo.translate(0,h*((v0+v1)/2-.5),0);const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.renderOrder=ro;m.frustumCulled=false;g.add(m)};
+   if(q.split){mk2(q.split,1,7.6);mk2(0,q.split,q.ro)}else mk2(0,1,q.ro)})})}
 function applyAcc(){Object.keys(ACCM).forEach(k=>ACCM[k].visible=st.acc.head===k||st.acc.neck===k)}
 applyAcc();
 // hiệu ứng nhỏ quanh mèo: tim khi vui, chữ Z khi ngủ
@@ -689,7 +668,7 @@ function renderShop(){const lv=(n,m)=>`<div class="lv">${Array.from({length:m},(
   return `<div class="row${sel?' sel':''}"><span class="rodsw" style="background:linear-gradient(135deg,${hx(r.blank)} 0 52%,${hx(r.fit)} 52% 64%,${hx(r.butt)} 64%)"></span><div><b>${r.n}</b><br>${r.d}<small class="st">Sức kéo</small>${lv(r.lv,5)}</div>
   <button class="btn" data-rod="${i}" ${sel||lk||(!own&&st.coins<r.cost)?'disabled':''}>${sel?'Đang dùng':own?'Dùng':lk?'Cấp '+r.ul:r.cost+' xu'}</button></div>`}).join('');
  const accs=ACC.map(a=>{const own=st.acc.own.includes(a.id),on=st.acc[a.slot]===a.id,lk=!own&&L<a.ul;
-  return `<div class="row${on?' sel':''}"><span class="accsw" style="background-image:url(${ACCM[a.id].material.map.image.toDataURL()})"></span><div><b>${a.n}</b><br>${a.d}</div>
+  return `<div class="row${on?' sel':''}"><span class="accsw" style="background-image:url(${accImg(a.id)})"></span><div><b>${a.n}</b><br>${a.d}</div>
   <button class="btn" data-acc="${a.id}" ${lk||(!own&&st.coins<a.cost)?'disabled':''}>${on?'Tháo ra':own?'Đeo':lk?'Cấp '+a.ul:a.cost+' xu'}</button></div>`}).join('');
  const seg=(id,cur,opts)=>`<div class="seg">${opts.map(o=>`<button class="btn${cur===o[0]?' on':''}" data-${id}="${o[0]}">${o[1]}</button>`).join('')}</div>`;
  const canFs=!!document.documentElement.requestFullscreen&&!standalone();
